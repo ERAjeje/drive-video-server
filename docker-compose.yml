@@ -1,0 +1,54 @@
+services:
+  caddy:
+    image: caddy:2.10.0
+    restart: unless-stopped
+    depends_on:
+      - rclone
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./pki:/etc/caddy/pki:ro
+      - ./caddy_data:/data
+      - ./caddy_config:/config
+      - ./logs/caddy:/var/log/caddy
+
+  rclone:
+    image: rclone/rclone:1.69.3
+    restart: unless-stopped
+    command:
+      - serve
+      - webdav
+      - ${RCLONE_REMOTE_NAME}:${RCLONE_REMOTE_PATH}
+      - --addr
+      - :8080
+      - --config
+      - /config/rclone.conf
+      - --cache-dir
+      - /cache
+      - --filter-from
+      - /config/include.txt
+      - --read-only
+      - --buffer-size
+      - ${RCLONE_BUFFER_SIZE:-32M}
+      - --dir-cache-time
+      - ${RCLONE_DIR_CACHE_TIME:-10m}
+      - --vfs-cache-mode
+      - ${RCLONE_VFS_CACHE_MODE:-off}
+      - --vfs-read-chunk-size
+      - ${RCLONE_READ_CHUNK_SIZE:-32M}
+      - --vfs-read-chunk-size-limit
+      - ${RCLONE_READ_CHUNK_SIZE_LIMIT:-2G}
+      - --use-server-modtime
+      - --fast-list
+      - --log-level
+      - ${RCLONE_LOG_LEVEL:-INFO}
+      - --log-format
+      - date,time
+    volumes:
+      - ./config/rclone:/config:ro
+      - ./cache/rclone:/cache
