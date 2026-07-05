@@ -70,6 +70,14 @@ web_modules/
 .env.*
 !.env.example
 
+# Deployment secrets and generated credentials
+/pki/generated/
+/pki/trusted-clients.pem
+/caddy_data/
+/caddy_config/
+/logs/
+/config/rclone/rclone.conf
+
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 .parcel-cache

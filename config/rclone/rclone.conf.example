@@ -1,0 +1,7 @@
+[gdrive]
+type = drive
+scope = drive.readonly
+
+# Preencha os demais campos executando `rclone config` fora do container
+# e copie o arquivo final para `config/rclone/rclone.conf`.
+# Use uma conta Google dedicada e com acesso somente às pastas de vídeo.
